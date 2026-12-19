@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Manager - Expense Tracker & Budget Planner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10b981;
+            --primary-light: #d1fae5;
+            --secondary: #3b82f6;
+            --secondary-light: #dbeafe;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --bg-light: #f9fafb;
+            --bg-dark: #1f2937;
+            --text-light: #111827;
+            --text-dark: #f9fafb;
+            --card-light: #ffffff;
+            --card-dark: #374151;
+            --border-light: #e5e7eb;
+            --border-dark: #4b5563;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --sidebar-light: #f3f4f6;
+            --sidebar-dark: #111827;
+        }
+
+        body.dark-mode {
+            --bg: var(--bg-dark);
+            --text: var(--text-dark);
+            --card: var(--card-dark);
+            --border: var(--border-dark);
+            --sidebar: var(--sidebar-dark);
+        }
+
+        body {
+            --bg: var(--bg-light);
+            --text: var(--text-light);
+            --card: var(--card-light);
+            --border: var(--border-light);
+            --sidebar: var(--sidebar-light);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Main Layout */
+        .app-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .header-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .dark-mode-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .dark-mode-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            width: 280px;
+            overflow-y: auto;
+            padding: 1.5rem 0;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 0.75rem;
+            cursor: pointer;
+            border-radius: 0.75rem;
+            border: none;
+            background: none;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            width: calc(100% - 1.5rem);
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(16, 185, 129, 0.1);
+            transform: translateX(4px);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.1));
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+            padding-left: calc(1.5rem - 3px);
+        }
+
+        .sidebar-item i {
+            font-size: 1.1rem;
+            width: 24px;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            background-color: var(--bg);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            color: #6b7280;
+        }
+
+        /* Section */
+        section {
+            display: none;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--card);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        /* Buttons */
+        button {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #2563eb;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Card List */
+        .card-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .card-item {
+            background: var(--card);
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+        }
+
+        .card-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateX(4px);
+        }
+
+        .card-content {
+            flex: 1;
+        }
+
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-desc {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .card-amount {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Category Badge */
+        .category-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .category-food { background: #fecaca; color: #7f1d1d; }
+        .category-travel { background: #bfdbfe; color: #1e3a8a; }
+        .category-shopping { background: #fbcfe8; color: #831843; }
+        .category-entertainment { background: #e9d5ff; color: #4c1d95; }
+        .category-bills { background: #fed7aa; color: #7c2d12; }
+        .category-others { background: #d1d5db; color: #111827; }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: var(--border);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background: var(--success-light);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .alert-danger {
+            background: var(--danger-light);
+            color: #7f1d1d;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6b7280;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .simple-pie-chart {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .pie-visual {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .pie-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* Financial Health Score */
+        .health-score-ring {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .score-poor { background: linear-gradient(135deg, #fecaca, #fca5a5); color: #7f1d1d; }
+        .score-fair { background: linear-gradient(135deg, #fcd34d, #fbbf24); color: #92400e; }
+        .score-good { background: linear-gradient(135deg, #a7f3d0, #6ee7b7); color: #065f46; }
+
+        /* Challenge Badge */
+        .challenge-badge {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .challenge-days {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .streak-counter {
+            font-size: 1.25rem;
+            margin: 1rem 0;
+        }
+
+        /* Badges Grid */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .badge-item {
+            background: var(--card);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            border: 2px dashed var(--border);
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        .badge-item.earned {
+            border-color: var(--primary);
+            opacity: 1;
+            box-shadow: var(--shadow);
+        }
+
+        .badge-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 0.75rem 0;
+                display: flex;
+                gap: 0;
+                overflow-x: auto;
+            }
+
+            .sidebar-item {
+                margin: 0;
+                padding: 0.75rem 1rem;
+                white-space: nowrap;
+                border-radius: 0;
+                width: auto;
+                min-width: 120px;
+            }
+
+            .sidebar-item.active {
+                border-left: none;
+                border-bottom: 3px solid var(--primary);
+                padding-left: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .simple-pie-chart {
+                flex-direction: column;
+            }
+        }
+
+        /* Utility */
+        .text-muted { color: #6b7280; }
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <i class="fas fa-wallet"></i>
+                Money Manager
+            </div>
+            <div class="header-controls">
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()" data-testid="button-theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <button class="sidebar-item active" onclick="switchTab('dashboard')" data-testid="button-nav-dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </button>
+                <button class="sidebar-item" onclick="switchTab('expenses')" data-testid="button-nav-expenses">
+                    <i class="fas fa-receipt"></i> Expenses
+                </button>
+                <button class="sidebar-item" onclick="switchTab('budget')" data-testid="button-nav-budget">
+                    <i class="fas fa-piggy-bank"></i> Budget
+                </button>
+                <button class="sidebar-item" onclick="switchTab('goals')" data-testid="button-nav-goals">
+                    <i class="fas fa-target"></i> Goals
+                </button>
+                <button class="sidebar-item" onclick="switchTab('subscriptions')" data-testid="button-nav-subscriptions">
+                    <i class="fas fa-repeat"></i> Subscriptions
+                </button>
+                <button class="sidebar-item" onclick="switchTab('split')" data-testid="button-nav-split">
+                    <i class="fas fa-users"></i> Split Bills
+                </button>
+                <button class="sidebar-item" onclick="switchTab('health')" data-testid="button-nav-health">
+                    <i class="fas fa-heart"></i> Health
+                </button>
+                <button class="sidebar-item" onclick="switchTab('challenge')" data-testid="button-nav-challenge">
+                    <i class="fas fa-fire"></i> Challenge
+                </button>
+                <button class="sidebar-item" onclick="switchTab('affordability')" data-testid="button-nav-affordability">
+                    <i class="fas fa-calculator"></i> Affordability
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <div class="container">
+                    <!-- Dashboard Section -->
+                    <section id="dashboard" class="active" data-testid="section-dashboard">
+                        <div class="section-title">Dashboard</div>
+                        
+                        <div class="dashboard-grid">
+                            <div class="stat-card" data-testid="card-total-expenses">
+                                <div class="stat-label">Total Expenses (This Month)</div>
+                                <div class="stat-value" id="totalExpenses">₹0</div>
+                                <div class="stat-change">All categories</div>
+                            </div>
+                            <div class="stat-card" data-testid="card-budget-status">
+                                <div class="stat-label">Budget Status</div>
+                                <div class="stat-value" id="budgetStatus">₹0</div>
+                                <div class="stat-change" id="budgetChange">Set a budget</div>
+                            </div>
+                            <div class="stat-card" data-testid="card-savings">
+                                <div class="stat-label">Total Goals Progress</div>
+                                <div class="stat-value" id="goalsProgress">₹0</div>
+                                <div class="stat-change">Towards your dreams</div>
+                            </div>
+                        </div>
+
+                        <!-- Spending by Category Chart -->
+                        <div class="chart-container" data-testid="chart-expenses-breakdown">
+                            <div class="chart-title">Spending by Category</div>
+                            <div class="simple-pie-chart" id="categoryChart">
+                                <div class="pie-visual" id="pieVisual"></div>
+                                <div class="pie-legend" id="pieLegend"></div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Expenses -->
+                        <h3 class="section-title" style="margin-top: 2rem;">Recent Expenses</h3>
+                        <div class="card-list" id="recentExpensesList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-inbox"></i>
+                                </div>
+                                <p>No expenses yet. Start tracking!</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Expenses Section -->
+                    <section id="expenses" data-testid="section-expenses">
+                        <div class="section-title">Manage Expenses</div>
+                        
+                        <!-- Add Expense Form -->
+                        <div class="card-item" style="flex-direction: column; margin-bottom: 2rem; padding: 2rem;">
+                            <h3 style="margin-bottom: 1.5rem;">Add New Expense</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="expenseAmount">Amount (₹)</label>
+                                    <input type="number" id="expenseAmount" placeholder="0" min="0" step="0.01" data-testid="input-expense-amount">
+                                </div>
+                                <div class="form-group">
+                                    <label for="expenseCategory">Category</label>
+                                    <select id="expenseCategory" data-testid="select-expense-category">
+                                        <option value="food">Food & Dining</option>
+                                        <option value="travel">Travel</option>
+                                        <option value="shopping">Shopping</option>
+                                        <option value="entertainment">Entertainment</option>
+                                        <option value="bills">Bills & Utilities</option>
+                                        <option value="others">Others</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="expenseDate">Date</label>
+                                <input type="date" id="expenseDate" data-testid="input-expense-date">
+                            </div>
+                            <div class="form-group">
+                                <label for="expenseDesc">Description</label>
+                                <textarea id="expenseDesc" rows="2" placeholder="What did you spend on?" data-testid="input-expense-description"></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="addExpense()" data-testid="button-add-expense">
+                                <i class="fas fa-plus"></i> Add Expense
+                            </button>
+                        </div>
+
+                        <!-- Expenses List -->
+                        <div class="card-list" id="expensesList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-inbox"></i>
+                                </div>
+                                <p>No expenses tracked yet</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Budget Section -->
+                    <section id="budget" data-testid="section-budget">
+                        <div class="section-title">Budget Planner</div>
+                        
+                        <!-- Set Budget Form -->
+                        <div class="card-item" style="flex-direction: column; margin-bottom: 2rem; padding: 2rem;">
+                            <h3 style="margin-bottom: 1.5rem;">Monthly Budget</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="budgetAmount">Monthly Budget (₹)</label>
+                                    <input type="number" id="budgetAmount" placeholder="Enter your monthly budget" min="0" step="0.01" data-testid="input-budget-amount">
+                                </div>
+                                <div class="form-group">
+                                    <label for="budgetCategory">Category</label>
+                                    <select id="budgetCategory" data-testid="select-budget-category">
+                                        <option value="all">All Expenses</option>
+                                        <option value="food">Food & Dining</option>
+                                        <option value="travel">Travel</option>
+                                        <option value="shopping">Shopping</option>
+                                        <option value="entertainment">Entertainment</option>
+                                        <option value="bills">Bills & Utilities</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="setBudget()" data-testid="button-set-budget">
+                                <i class="fas fa-check"></i> Set Budget
+                            </button>
+                        </div>
+
+                        <!-- Budget Status -->
+                        <div id="budgetAlerts"></div>
+                        <div class="card-list" id="budgetList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <p>No budget set. Start planning!</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Goals Section -->
+                    <section id="goals" data-testid="section-goals">
+                        <div class="section-title">Savings Goals</div>
+                        
+                        <!-- Add Goal Form -->
+                        <div class="card-item" style="flex-direction: column; margin-bottom: 2rem; padding: 2rem;">
+                            <h3 style="margin-bottom: 1.5rem;">Create New Goal</h3>
+                            <div class="form-group">
+                                <label for="goalName">Goal Name</label>
+                                <input type="text" id="goalName" placeholder="e.g., Goa Trip, MacBook, Emergency Fund" data-testid="input-goal-name">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="goalTarget">Target Amount (₹)</label>
+                                    <input type="number" id="goalTarget" placeholder="0" min="0" step="0.01" data-testid="input-goal-target">
+                                </div>
+                                <div class="form-group">
+                                    <label for="goalDeadline">Deadline</label>
+                                    <input type="date" id="goalDeadline" data-testid="input-goal-deadline">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="addGoal()" data-testid="button-add-goal">
+                                <i class="fas fa-plus"></i> Create Goal
+                            </button>
+                        </div>
+
+                        <!-- Goals List -->
+                        <div class="card-list" id="goalsList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-bullseye"></i>
+                                </div>
+                                <p>No goals set. Start dreaming!</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Subscriptions Section -->
+                    <section id="subscriptions" data-testid="section-subscriptions">
+                        <div class="section-title">Subscription Guardian</div>
+                        
+                        <!-- Add Subscription Form -->
+                        <div class="card-item" style="flex-direction: column; margin-bottom: 2rem; padding: 2rem;">
+                            <h3 style="margin-bottom: 1.5rem;">Track Subscription</h3>
+                            <div class="form-group">
+                                <label for="subName">Service Name</label>
+                                <input type="text" id="subName" placeholder="e.g., Netflix, Gym Membership" data-testid="input-subscription-name">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="subAmount">Monthly Cost (₹)</label>
+                                    <input type="number" id="subAmount" placeholder="0" min="0" step="0.01" data-testid="input-subscription-amount">
+                                </div>
+                                <div class="form-group">
+                                    <label for="subRenewal">Renewal Date</label>
+                                    <input type="date" id="subRenewal" data-testid="input-subscription-renewal">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="addSubscription()" data-testid="button-add-subscription">
+                                <i class="fas fa-plus"></i> Add Subscription
+                            </button>
+                        </div>
+
+                        <!-- Subscriptions List -->
+                        <div class="card-list" id="subscriptionsList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-repeat"></i>
+                                </div>
+                                <p>No subscriptions tracked</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Split Bills Section -->
+                    <section id="split" data-testid="section-split">
+                        <div class="section-title">Split Bills</div>
+                        
+                        <!-- Add Split Form -->
+                        <div class="card-item" style="flex-direction: column; margin-bottom: 2rem; padding: 2rem;">
+                            <h3 style="margin-bottom: 1.5rem;">New Shared Expense</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="splitFriend">Friend's Name</label>
+                                    <input type="text" id="splitFriend" placeholder="Who paid?" data-testid="input-split-friend">
+                                </div>
+                                <div class="form-group">
+                                    <label for="splitAmount">Total Amount (₹)</label>
+                                    <input type="number" id="splitAmount" placeholder="0" min="0" step="0.01" data-testid="input-split-amount">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="splitDesc">What was it for?</label>
+                                <input type="text" id="splitDesc" placeholder="e.g., Dinner, Movie tickets" data-testid="input-split-description">
+                            </div>
+                            <div class="form-group">
+                                <label for="splitType">You</label>
+                                <select id="splitType" data-testid="select-split-type">
+                                    <option value="paid">Paid the full amount (they owe you)</option>
+                                    <option value="owe">They paid the full amount (you owe them)</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="addSplit()" data-testid="button-add-split">
+                                <i class="fas fa-plus"></i> Add Split
+                            </button>
+                        </div>
+
+                        <!-- Splits List -->
+                        <div class="card-list" id="splitList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-handshake"></i>
+                                </div>
+                                <p>No shared expenses yet</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Financial Health Section -->
+                    <section id="health" data-testid="section-health">
+                        <div class="section-title">Financial Health Score</div>
+                        
+                        <div class="stat-card" style="text-align: center;">
+                            <div id="healthScoreRing" class="health-score-ring">75</div>
+                            <div style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Your Score: <span id="healthScoreValue">75</span>/100</div>
+                            <div id="healthStatus" class="stat-label" style="color: var(--primary); margin-bottom: 1.5rem;">Good Financial Health</div>
+                            
+                            <div style="text-align: left;">
+                                <h4 style="margin-bottom: 1rem; font-weight: 600;">Score Breakdown</h4>
+                                <div class="card-list">
+                                    <div class="card-item" style="justify-content: space-between; margin-bottom: 0.75rem;">
+                                        <div class="card-content">
+                                            <div class="card-title">Budget Adherence</div>
+                                            <div class="card-desc">Following your budget</div>
+                                        </div>
+                                        <div style="font-weight: 700;">25/25</div>
+                                    </div>
+                                    <div class="card-item" style="justify-content: space-between; margin-bottom: 0.75rem;">
+                                        <div class="card-content">
+                                            <div class="card-title">Savings Rate</div>
+                                            <div class="card-desc">Percentage of income saved</div>
+                                        </div>
+                                        <div style="font-weight: 700;" id="savingsRateScore">20/25</div>
+                                    </div>
+                                    <div class="card-item" style="justify-content: space-between;">
+                                        <div class="card-content">
+                                            <div class="card-title">Goal Progress</div>
+                                            <div class="card-desc">Tracking savings goals</div>
+                                        </div>
+                                        <div style="font-weight: 700;" id="goalScore">30/50</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Insights -->
+                        <div id="aiInsights" class="mt-3"></div>
+                    </section>
+
+                    <!-- No-Spend Challenge Section -->
+                    <section id="challenge" data-testid="section-challenge">
+                        <div class="section-title">No-Spend Challenge</div>
+                        
+                        <!-- Start Challenge -->
+                        <div class="card-item" style="flex-direction: column; margin-bottom: 2rem; padding: 2rem;">
+                            <h3 style="margin-bottom: 1.5rem;">Start a Challenge</h3>
+                            <p style="margin-bottom: 1rem; color: #6b7280;">Lock yourself out of certain spending categories for a set period.</p>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="challengeDuration">Challenge Duration</label>
+                                    <select id="challengeDuration" data-testid="select-challenge-duration">
+                                        <option value="7">7 Days</option>
+                                        <option value="14">14 Days</option>
+                                        <option value="30">30 Days</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="challengeCategory">Restricted Category</label>
+                                    <select id="challengeCategory" data-testid="select-challenge-category">
+                                        <option value="food">Food & Dining</option>
+                                        <option value="shopping">Shopping</option>
+                                        <option value="entertainment">Entertainment</option>
+                                        <option value="travel">Travel</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary" onclick="startChallenge()" data-testid="button-start-challenge">
+                                <i class="fas fa-flag"></i> Start Challenge
+                            </button>
+                        </div>
+
+                        <!-- Active Challenge -->
+                        <div id="activeChallengeContainer"></div>
+
+                        <!-- Badges -->
+                        <h3 class="mt-3" style="font-weight: 600; margin-bottom: 1rem;">Achievements</h3>
+                        <div class="badges-grid" id="badgesContainer">
+                            <div class="badge-item">
+                                <div class="badge-icon">🏆</div>
+                                <div class="badge-name">First Step</div>
+                            </div>
+                            <div class="badge-item">
+                                <div class="badge-icon">⭐</div>
+                                <div class="badge-name">Week Warrior</div>
+                            </div>
+                            <div class="badge-item">
+                                <div class="badge-icon">💪</div>
+                                <div class="badge-name">Month Master</div>
+                            </div>
+                            <div class="badge-item">
+                                <div class="badge-icon">🔥</div>
+                                <div class="badge-name">Streak 10+</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Affordability Calculator Section -->
+                    <section id="affordability" data-testid="section-affordability">
+                        <div class="section-title">Affordability Calculator</div>
+                        
+                        <!-- Income Input -->
+                        <div class="card-item" style="flex-direction: column; margin-bottom: 2rem; padding: 2rem;">
+                            <h3 style="margin-bottom: 1.5rem;">Monthly Income</h3>
+                            <p style="margin-bottom: 1rem; color: #6b7280;">Enter your monthly income to calculate affordability of your goals</p>
+                            <div class="form-group">
+                                <label for="monthlyIncome">Monthly Income (₹)</label>
+                                <input type="number" id="monthlyIncome" placeholder="Enter your monthly income" min="0" step="0.01" data-testid="input-monthly-income">
+                            </div>
+                            <button class="btn btn-primary" onclick="calculateAffordability()" data-testid="button-calculate-affordability">
+                                <i class="fas fa-calculator"></i> Analyze Affordability
+                            </button>
+                        </div>
+
+                        <!-- Savings Analysis -->
+                        <div id="affordabilityResults"></div>
+
+                        <!-- Recommendations -->
+                        <div id="savingsTips"></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        const categoryColors = {
+            food: '#fca5a5',
+            travel: '#93c5fd',
+            shopping: '#f472b6',
+            entertainment: '#d8b4fe',
+            bills: '#fdba74',
+            others: '#d1d5db'
+        };
+
+        // Data Storage
+        const getFromStorage = (key, defaultValue = null) => {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        };
+
+        const saveToStorage = (key, data) => {
+            localStorage.setItem(key, JSON.stringify(data));
+        };
+
+        // Initialize dates
+        document.getElementById('expenseDate').valueAsDate = new Date();
+        document.getElementById('goalDeadline').valueAsDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+        document.getElementById('subRenewal').valueAsDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+        // Dark Mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            saveToStorage('darkMode', isDark);
+            updateCharts();
+        }
+
+        if (getFromStorage('darkMode', false)) {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Navigation
+        function switchTab(tabName) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            }
+        }
+
+        // Expenses
+        function addExpense() {
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const category = document.getElementById('expenseCategory').value;
+            const date = document.getElementById('expenseDate').value;
+            const description = document.getElementById('expenseDesc').value;
+
+            if (!amount || amount <= 0 || !date) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            const expenses = getFromStorage('expenses', []);
+            expenses.push({
+                id: Date.now(),
+                amount,
+                category,
+                date,
+                description,
+                createdAt: new Date().toISOString()
+            });
+            saveToStorage('expenses', expenses);
+
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseDesc').value = '';
+            document.getElementById('expenseDate').valueAsDate = new Date();
+            
+            renderExpenses();
+            updateDashboard();
+            
+            showNotification('Expense added successfully!', 'success');
+        }
+
+        function renderExpenses() {
+            const expenses = getFromStorage('expenses', []);
+            const list = document.getElementById('expensesList');
+
+            if (expenses.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <p>No expenses tracked yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedExpenses = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            list.innerHTML = sortedExpenses.map(e => `
+                <div class="card-item">
+                    <div class="card-content">
+                        <div class="card-title">${e.description || 'Expense'}</div>
+                        <div class="card-desc">${new Date(e.date).toLocaleDateString()}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="category-badge category-${e.category}">${e.category}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="card-amount">₹${e.amount.toFixed(2)}</div>
+                        <button class="btn btn-danger btn-sm" onclick="deleteExpense(${e.id})" data-testid="button-delete-expense">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteExpense(id) {
+            const expenses = getFromStorage('expenses', []);
+            const filtered = expenses.filter(e => e.id !== id);
+            saveToStorage('expenses', filtered);
+            renderExpenses();
+            updateDashboard();
+            showNotification('Expense deleted', 'success');
+        }
+
+        // Budget
+        function setBudget() {
+            const amount = parseFloat(document.getElementById('budgetAmount').value);
+            const category = document.getElementById('budgetCategory').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid budget amount');
+                return;
+            }
+
+            const budgets = getFromStorage('budgets', []);
+            const existingIndex = budgets.findIndex(b => b.category === category);
+            
+            if (existingIndex >= 0) {
+                budgets[existingIndex] = { category, amount, createdAt: new Date().toISOString() };
+            } else {
+                budgets.push({ category, amount, createdAt: new Date().toISOString() });
+            }
+            
+            saveToStorage('budgets', budgets);
+            
+            document.getElementById('budgetAmount').value = '';
+            renderBudgets();
+            updateDashboard();
+            showNotification('Budget set successfully!', 'success');
+        }
+
+        function renderBudgets() {
+            const budgets = getFromStorage('budgets', []);
+            const expenses = getFromStorage('expenses', []);
+            const list = document.getElementById('budgetList');
+            const alerts = document.getElementById('budgetAlerts');
+
+            alerts.innerHTML = '';
+
+            if (budgets.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <p>No budget set. Start planning!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = budgets.map(b => {
+                const currentMonth = new Date().getMonth();
+                const currentYear = new Date().getFullYear();
+                
+                const spent = expenses
+                    .filter(e => {
+                        const eDate = new Date(e.date);
+                        return (b.category === 'all' || e.category === b.category) &&
+                               eDate.getMonth() === currentMonth &&
+                               eDate.getFullYear() === currentYear;
+                    })
+                    .reduce((sum, e) => sum + e.amount, 0);
+
+                const percentage = (spent / b.amount) * 100;
+                const status = percentage > 100 ? 'danger' : percentage > 80 ? 'warning' : 'success';
+
+                // Alert if exceeded
+                if (percentage > 100) {
+                    alerts.innerHTML += `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <div>
+                                <strong>${b.category === 'all' ? 'All Expenses' : b.category}</strong> has exceeded budget by ₹${(spent - b.amount).toFixed(2)}
+                            </div>
+                        </div>
+                    `;
+                } else if (percentage > 80) {
+                    alerts.innerHTML += `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>${b.category === 'all' ? 'All Expenses' : b.category}</strong> is at ${percentage.toFixed(0)}% of budget
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="card-item" style="flex-direction: column;">
+                        <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 1rem;">
+                            <div>
+                                <div class="card-title">${b.category === 'all' ? 'All Expenses' : b.category}</div>
+                                <div class="card-desc">Budget: ₹${b.amount.toFixed(2)}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700;">₹${spent.toFixed(2)}</div>
+                                <div class="text-${status}"><i class="fas fa-check-circle"></i> ${percentage.toFixed(0)}%</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(percentage, 100)}%; background: ${status === 'success' ? '#10b981' : status === 'warning' ? '#f59e0b' : '#ef4444'};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Goals
+        function addGoal() {
+            const name = document.getElementById('goalName').value;
+            const target = parseFloat(document.getElementById('goalTarget').value);
+            const deadline = document.getElementById('goalDeadline').value;
+
+            if (!name || !target || target <= 0 || !deadline) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const goals = getFromStorage('goals', []);
+            goals.push({
+                id: Date.now(),
+                name,
+                target,
+                saved: 0,
+                deadline,
+                createdAt: new Date().toISOString()
+            });
+            saveToStorage('goals', goals);
+
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalTarget').value = '';
+            document.getElementById('goalDeadline').valueAsDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            
+            renderGoals();
+            updateDashboard();
+            showNotification('Goal created successfully!', 'success');
+        }
+
+        function renderGoals() {
+            const goals = getFromStorage('goals', []);
+            const list = document.getElementById('goalsList');
+
+            if (goals.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <p>No goals set. Start dreaming!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = goals.map(g => {
+                const daysLeft = Math.ceil((new Date(g.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+                const percentage = (g.saved / g.target) * 100;
+
+                return `
+                    <div class="card-item" style="flex-direction: column;">
+                        <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 1rem;">
+                            <div>
+                                <div class="card-title">${g.name}</div>
+                                <div class="card-desc">${daysLeft} days remaining</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700;">₹${g.saved.toFixed(2)} / ₹${g.target.toFixed(2)}</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(percentage, 100)}%;"></div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                            <input type="number" id="goalAmount_${g.id}" placeholder="Add savings" min="0" style="flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem;">
+                            <button class="btn btn-sm btn-primary" onclick="addGoalSavings(${g.id})">Add</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteGoal(${g.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addGoalSavings(goalId) {
+            const amount = parseFloat(document.getElementById(`goalAmount_${goalId}`).value);
+            if (!amount || amount <= 0) return;
+
+            const goals = getFromStorage('goals', []);
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                goal.saved += amount;
+                saveToStorage('goals', goals);
+                renderGoals();
+                updateDashboard();
+                showNotification('Savings added!', 'success');
+            }
+        }
+
+        function deleteGoal(id) {
+            const goals = getFromStorage('goals', []).filter(g => g.id !== id);
+            saveToStorage('goals', goals);
+            renderGoals();
+            updateDashboard();
+        }
+
+        // Subscriptions
+        function addSubscription() {
+            const name = document.getElementById('subName').value;
+            const amount = parseFloat(document.getElementById('subAmount').value);
+            const renewal = document.getElementById('subRenewal').value;
+
+            if (!name || !amount || amount <= 0 || !renewal) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const subs = getFromStorage('subscriptions', []);
+            subs.push({
+                id: Date.now(),
+                name,
+                amount,
+                renewal,
+                createdAt: new Date().toISOString()
+            });
+            saveToStorage('subscriptions', subs);
+
+            document.getElementById('subName').value = '';
+            document.getElementById('subAmount').value = '';
+            document.getElementById('subRenewal').valueAsDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            
+            renderSubscriptions();
+            showNotification('Subscription tracked!', 'success');
+        }
+
+        function renderSubscriptions() {
+            const subs = getFromStorage('subscriptions', []);
+            const list = document.getElementById('subscriptionsList');
+
+            if (subs.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-repeat"></i>
+                        </div>
+                        <p>No subscriptions tracked</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = subs.map(s => {
+                const daysUntil = Math.ceil((new Date(s.renewal) - new Date()) / (1000 * 60 * 60 * 24));
+                let status = 'success';
+                let icon = 'fa-check-circle';
+
+                if (daysUntil < 0) {
+                    status = 'danger';
+                    icon = 'fa-times-circle';
+                } else if (daysUntil < 7) {
+                    status = 'warning';
+                    icon = 'fa-exclamation-circle';
+                }
+
+                return `
+                    <div class="card-item">
+                        <div class="card-content">
+                            <div class="card-title">${s.name}</div>
+                            <div class="card-desc">Renews in ${Math.abs(daysUntil)} days</div>
+                        </div>
+                        <div style="text-align: right; margin-right: 1rem;">
+                            <div class="card-amount">₹${s.amount.toFixed(2)}</div>
+                            <div class="text-${status}"><i class="fas ${icon}"></i> ${new Date(s.renewal).toLocaleDateString()}</div>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSubscription(${s.id})">Cancel</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteSubscription(id) {
+            const subs = getFromStorage('subscriptions', []).filter(s => s.id !== id);
+            saveToStorage('subscriptions', subs);
+            renderSubscriptions();
+        }
+
+        // Split Bills
+        function addSplit() {
+            const friend = document.getElementById('splitFriend').value;
+            const amount = parseFloat(document.getElementById('splitAmount').value);
+            const desc = document.getElementById('splitDesc').value;
+            const type = document.getElementById('splitType').value;
+
+            if (!friend || !amount || amount <= 0) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const splits = getFromStorage('splits', []);
+            splits.push({
+                id: Date.now(),
+                friend,
+                amount,
+                description: desc,
+                type,
+                settled: false,
+                createdAt: new Date().toISOString()
+            });
+            saveToStorage('splits', splits);
+
+            document.getElementById('splitFriend').value = '';
+            document.getElementById('splitAmount').value = '';
+            document.getElementById('splitDesc').value = '';
+            
+            renderSplits();
+            showNotification('Split added!', 'success');
+        }
+
+        function renderSplits() {
+            const splits = getFromStorage('splits', []);
+            const list = document.getElementById('splitList');
+
+            if (splits.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <p>No shared expenses yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const total = splits.reduce((sum, s) => sum + (s.type === 'paid' ? s.amount : -s.amount), 0);
+
+            list.innerHTML = `
+                <div class="card-item" style="justify-content: space-between; margin-bottom: 1rem; font-weight: 700; font-size: 1.1rem;">
+                    <span>Total Settlement:</span>
+                    <span class="text-${total > 0 ? 'success' : 'danger'}">
+                        ${total > 0 ? 'They owe you' : 'You owe them'} ₹${Math.abs(total).toFixed(2)}
+                    </span>
+                </div>
+            ` + splits.map(s => `
+                <div class="card-item">
+                    <div class="card-content">
+                        <div class="card-title">${s.friend}</div>
+                        <div class="card-desc">${s.description || 'Shared expense'}</div>
+                    </div>
+                    <div style="text-align: right; margin-right: 1rem;">
+                        <div style="font-weight: 700; font-size: 1.1rem;">${s.type === 'paid' ? '↓' : '↑'} ₹${s.amount.toFixed(2)}</div>
+                        <div class="card-desc">${s.type === 'paid' ? 'They owe you' : 'You owe them'}</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-sm btn-primary" onclick="settleSplit(${s.id})">Settle</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSplit(${s.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function settleSplit(id) {
+            const splits = getFromStorage('splits', []);
+            const split = splits.find(s => s.id === id);
+            if (split) {
+                splits.splice(splits.indexOf(split), 1);
+                saveToStorage('splits', splits);
+                renderSplits();
+                showNotification('Settlement marked complete!', 'success');
+            }
+        }
+
+        function deleteSplit(id) {
+            const splits = getFromStorage('splits', []).filter(s => s.id !== id);
+            saveToStorage('splits', splits);
+            renderSplits();
+        }
+
+        // Challenge
+        function startChallenge() {
+            const duration = parseInt(document.getElementById('challengeDuration').value);
+            const category = document.getElementById('challengeCategory').value;
+
+            const challenge = {
+                startDate: new Date().toISOString(),
+                duration,
+                category,
+                streak: 0
+            };
+
+            saveToStorage('challenge', challenge);
+            renderChallenge();
+            showNotification('Challenge started! Stay strong!', 'success');
+        }
+
+        function renderChallenge() {
+            const challenge = getFromStorage('challenge', null);
+            const container = document.getElementById('activeChallengeContainer');
+
+            if (!challenge) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const startDate = new Date(challenge.startDate);
+            const endDate = new Date(startDate.getTime() + challenge.duration * 24 * 60 * 60 * 1000);
+            const daysLeft = Math.ceil((endDate - new Date()) / (1000 * 60 * 60 * 24));
+            const daysCompleted = challenge.duration - daysLeft;
+            const percentage = (daysCompleted / challenge.duration) * 100;
+
+            container.innerHTML = `
+                <div class="challenge-badge">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔥</div>
+                    <div class="challenge-days">${Math.max(0, daysLeft)}</div>
+                    <div>Days Left</div>
+                    <div class="streak-counter" style="font-size: 1rem; margin-top: 0.75rem;">
+                        <strong>Streak:</strong> ${daysCompleted} days
+                    </div>
+                </div>
+                <div class="card-item" style="flex-direction: column; margin-top: 1rem;">
+                    <div style="margin-bottom: 1rem;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">
+                            Avoiding: <span class="category-badge category-${challenge.category}">${challenge.category}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%;"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="endChallenge()">End Challenge</button>
+                </div>
+            `;
+
+            // Update badges
+            updateBadges(daysCompleted);
+        }
+
+        function updateBadges(daysCompleted) {
+            const badges = document.querySelectorAll('.badge-item');
+            if (daysCompleted >= 1) badges[0].classList.add('earned');
+            if (daysCompleted >= 7) badges[1].classList.add('earned');
+            if (daysCompleted >= 30) badges[2].classList.add('earned');
+            if (daysCompleted >= 10) badges[3].classList.add('earned');
+        }
+
+        function endChallenge() {
+            saveToStorage('challenge', null);
+            document.getElementById('activeChallengeContainer').innerHTML = '';
+            showNotification('Challenge ended', 'success');
+        }
+
+        // Dashboard & Health Score
+        function updateDashboard() {
+            const expenses = getFromStorage('expenses', []);
+            const budgets = getFromStorage('budgets', []);
+            const goals = getFromStorage('goals', []);
+            const subscriptions = getFromStorage('subscriptions', []);
+
+            // Total Expenses (This Month)
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthExpenses = expenses.filter(e => {
+                const eDate = new Date(e.date);
+                return eDate.getMonth() === currentMonth && eDate.getFullYear() === currentYear;
+            }).reduce((sum, e) => sum + e.amount, 0);
+
+            document.getElementById('totalExpenses').textContent = `₹${monthExpenses.toFixed(2)}`;
+
+            // Budget Status
+            const allBudget = budgets.find(b => b.category === 'all');
+            if (allBudget) {
+                const remaining = allBudget.amount - monthExpenses;
+                document.getElementById('budgetStatus').textContent = `₹${remaining.toFixed(2)}`;
+                document.getElementById('budgetChange').textContent = remaining >= 0 ? 'Remaining this month' : 'Over budget!';
+            }
+
+            // Goals Progress
+            const totalGoalsSaved = goals.reduce((sum, g) => sum + g.saved, 0);
+            document.getElementById('goalsProgress').textContent = `₹${totalGoalsSaved.toFixed(2)}`;
+
+            // Render Charts
+            updateCharts();
+            
+            // Render Recent Expenses
+            renderRecentExpenses();
+
+            // Update Health Score
+            updateHealthScore();
+        }
+
+        function renderRecentExpenses() {
+            const expenses = getFromStorage('expenses', []);
+            const list = document.getElementById('recentExpensesList');
+
+            if (expenses.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <p>No expenses yet. Start tracking!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const recent = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+            
+            list.innerHTML = recent.map(e => `
+                <div class="card-item">
+                    <div class="card-content">
+                        <div class="card-title">${e.description || 'Expense'}</div>
+                        <div class="card-desc">${new Date(e.date).toLocaleDateString()}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="category-badge category-${e.category}">${e.category}</span>
+                    </div>
+                    <div class="card-amount">₹${e.amount.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateCharts() {
+            const expenses = getFromStorage('expenses', []);
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+
+            const monthExpenses = expenses.filter(e => {
+                const eDate = new Date(e.date);
+                return eDate.getMonth() === currentMonth && eDate.getFullYear() === currentYear;
+            });
+
+            const categoryData = {};
+            ['food', 'travel', 'shopping', 'entertainment', 'bills', 'others'].forEach(cat => {
+                categoryData[cat] = monthExpenses
+                    .filter(e => e.category === cat)
+                    .reduce((sum, e) => sum + e.amount, 0);
+            });
+
+            // Create pie chart
+            const pieVisual = document.getElementById('pieVisual');
+            const pieLegend = document.getElementById('pieLegend');
+
+            const total = Object.values(categoryData).reduce((a, b) => a + b, 0);
+            if (total === 0) {
+                pieVisual.innerHTML = '<div style="width: 100%; height: 100%; background: var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text);"><i class="fas fa-chart-pie" style="font-size: 3rem; opacity: 0.3;"></i></div>';
+                pieLegend.innerHTML = '<p style="text-align: center; color: #6b7280;">No expenses this month</p>';
+                return;
+            }
+
+            let pieHTML = '';
+            let currentAngle = 0;
+
+            Object.entries(categoryData).forEach(([category, amount]) => {
+                if (amount > 0) {
+                    const percentage = (amount / total) * 100;
+                    const angle = (percentage / 100) * 360;
+                    pieHTML += `conic-gradient(from ${currentAngle}deg, ${categoryColors[category]} ${angle}deg, transparent ${angle}deg)`;
+                    currentAngle += angle;
+                    if (Object.entries(categoryData).indexOf([category, amount]) < Object.entries(categoryData).length - 1) {
+                        pieHTML = pieHTML.slice(0, -1) + ', ';
+                    }
+                }
+            });
+
+            pieVisual.style.background = pieHTML || 'var(--border)';
+
+            pieLegend.innerHTML = Object.entries(categoryData)
+                .filter(([_, amount]) => amount > 0)
+                .map(([category, amount]) => `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: ${categoryColors[category]};"></div>
+                        <span>${category}: ₹${amount.toFixed(2)}</span>
+                    </div>
+                `).join('');
+        }
+
+        function updateHealthScore() {
+            const expenses = getFromStorage('expenses', []);
+            const budgets = getFromStorage('budgets', []);
+            const goals = getFromStorage('goals', []);
+            
+            let score = 50;
+            
+            // Budget adherence
+            const allBudget = budgets.find(b => b.category === 'all');
+            if (allBudget) {
+                const currentMonth = new Date().getMonth();
+                const currentYear = new Date().getFullYear();
+                const monthExpenses = expenses.filter(e => {
+                    const eDate = new Date(e.date);
+                    return eDate.getMonth() === currentMonth && eDate.getFullYear() === currentYear;
+                }).reduce((sum, e) => sum + e.amount, 0);
+                
+                const ratio = monthExpenses / allBudget.amount;
+                if (ratio <= 0.8) score += 25;
+                else if (ratio <= 1) score += 15;
+                else score -= 10;
+            }
+            
+            // Savings rate
+            const totalGoalsSaved = goals.reduce((sum, g) => sum + g.saved, 0);
+            if (totalGoalsSaved > 0) score += 15;
+            
+            // Goals progress
+            const completedGoals = goals.filter(g => g.saved >= g.target).length;
+            if (completedGoals > 0) score += 10;
+
+            score = Math.min(100, Math.max(0, score));
+
+            const ring = document.getElementById('healthScoreRing');
+            const value = document.getElementById('healthScoreValue');
+            const status = document.getElementById('healthStatus');
+
+            ring.textContent = score;
+            value.textContent = score;
+
+            if (score >= 80) {
+                ring.className = 'health-score-ring score-good';
+                status.textContent = 'Excellent Financial Health';
+                status.style.color = '#10b981';
+            } else if (score >= 60) {
+                ring.className = 'health-score-ring score-fair';
+                status.textContent = 'Good Financial Health';
+                status.style.color = '#f59e0b';
+            } else {
+                ring.className = 'health-score-ring score-poor';
+                status.textContent = 'Needs Improvement';
+                status.style.color = '#ef4444';
+            }
+
+            // AI Insights
+            generateAIInsights(expenses, budgets, goals, score);
+        }
+
+        function generateAIInsights() {
+            const expenses = getFromStorage('expenses', []);
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            const monthExpenses = expenses.filter(e => {
+                const eDate = new Date(e.date);
+                return eDate.getMonth() === currentMonth && eDate.getFullYear() === currentYear;
+            });
+
+            const categoryTotals = {};
+            monthExpenses.forEach(e => {
+                categoryTotals[e.category] = (categoryTotals[e.category] || 0) + e.amount;
+            });
+
+            const insights = document.getElementById('aiInsights');
+            let html = '<h3 style="margin-bottom: 1rem; font-weight: 600;">AI Insights</h3>';
+
+            // Find highest spending category
+            const highest = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
+            if (highest) {
+                html += `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-lightbulb"></i>
+                        <div>
+                            <strong>Spending Alert:</strong> You've spent ₹${highest[1].toFixed(2)} on ${highest[0]} this month. Consider reducing to meet your goals.
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Subscription savings
+            const subs = getFromStorage('subscriptions', []);
+            const monthlySubs = subs.reduce((sum, s) => sum + s.amount, 0);
+            if (monthlySubs > 0) {
+                html += `
+                    <div class="alert alert-success">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>Info:</strong> Your recurring subscriptions total ₹${monthlySubs.toFixed(2)} monthly. Review and cancel unused ones.
+                        </div>
+                    </div>
+                `;
+            }
+
+            insights.innerHTML = html;
+        }
+
+        // Notification
+        function showNotification(message, type = 'success') {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.style.position = 'fixed';
+            alert.style.top = '80px';
+            alert.style.right = '1rem';
+            alert.style.maxWidth = '400px';
+            alert.style.zIndex = '1001';
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <div>${message}</div>
+            `;
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 3000);
+        }
+
+        // Affordability Calculator with Smart Analysis
+        function calculateAffordability() {
+            const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value);
+            if (!monthlyIncome || monthlyIncome <= 0) {
+                alert('Please enter your monthly income');
+                return;
+            }
+
+            const expenses = getFromStorage('expenses', []);
+            const goals = getFromStorage('goals', []);
+            const subscriptions = getFromStorage('subscriptions', []);
+
+            // Calculate monthly expenses
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthlyExpenses = expenses
+                .filter(e => {
+                    const eDate = new Date(e.date);
+                    return eDate.getMonth() === currentMonth && eDate.getFullYear() === currentYear;
+                })
+                .reduce((sum, e) => sum + e.amount, 0);
+
+            // Calculate monthly subscriptions
+            const monthlySubs = subscriptions.reduce((sum, s) => sum + s.amount, 0);
+            
+            // Calculate total monthly obligations
+            const totalExpenses = monthlyExpenses + monthlySubs;
+            const monthlySavings = monthlyIncome - totalExpenses;
+            const savingsRate = (monthlySavings / monthlyIncome) * 100;
+
+            // Analyze affordability of goals
+            const totalGoalsTarget = goals.reduce((sum, g) => sum + g.target, 0);
+            const totalGoalsSaved = goals.reduce((sum, g) => sum + g.saved, 0);
+            const remainingGoalsTarget = totalGoalsTarget - totalGoalsSaved;
+
+            // Analyze spending by category
+            const categoryAnalysis = analyzeCategorySpending(expenses);
+
+            // Generate HTML results with smart analysis
+            const resultsHTML = `
+                <div class="chart-container">
+                    <div class="chart-title">Your Financial Health Overview</div>
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Monthly Income</div>
+                            <div class="stat-value">₹${monthlyIncome.toFixed(2)}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Current Expenses</div>
+                            <div class="stat-value">₹${totalExpenses.toFixed(2)}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Available to Save</div>
+                            <div class="stat-value" style="color: ${monthlySavings > 0 ? '#10b981' : '#ef4444'};">₹${monthlySavings.toFixed(2)}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Current Savings Rate</div>
+                            <div class="stat-value" style="color: ${savingsRate > 25 ? '#10b981' : savingsRate > 15 ? '#f59e0b' : '#ef4444'};">${savingsRate.toFixed(1)}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">Smart Savings Plans for Your Goals</div>
+                    <div class="card-list">
+                        ${goals.length === 0 ? `
+                            <div class="alert alert-warning">
+                                <i class="fas fa-info-circle"></i>
+                                <div>Create savings goals to see personalized savings plans and affordability analysis.</div>
+                            </div>
+                        ` : generateSmartSavingsPlans(monthlyIncome, totalExpenses, goals, monthlySavings)}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('affordabilityResults').innerHTML = resultsHTML;
+
+            // Generate intelligent recommendations
+            generateIntelligentRecommendations(monthlyIncome, totalExpenses, monthlySavings, savingsRate, categoryAnalysis, goals);
+        }
+
+        function analyzeCategorySpending(expenses) {
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+
+            const monthExpenses = expenses.filter(e => {
+                const eDate = new Date(e.date);
+                return eDate.getMonth() === currentMonth && eDate.getFullYear() === currentYear;
+            });
+
+            const categories = {};
+            monthExpenses.forEach(e => {
+                if (!categories[e.category]) {
+                    categories[e.category] = { total: 0, count: 0, items: [] };
+                }
+                categories[e.category].total += e.amount;
+                categories[e.category].count += 1;
+                categories[e.category].items.push(e);
+            });
+
+            return categories;
+        }
+
+        function generateSmartSavingsPlans(income, expenses, goals, currentSavings) {
+            if (goals.length === 0) return '';
+
+            let html = '';
+            
+            goals.forEach((goal, idx) => {
+                const daysLeft = Math.ceil((new Date(goal.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+                const remaining = Math.max(0, goal.target - goal.saved);
+                
+                if (remaining === 0) {
+                    html += `
+                        <div class="card-item" style="flex-direction: column; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));">
+                            <div style="display: flex; justify-content: space-between; align-items: start; width: 100%; margin-bottom: 0.5rem;">
+                                <div class="card-title">${goal.name}</div>
+                                <span class="category-badge" style="background: #d1fae5; color: #065f46;">✓ COMPLETED</span>
+                            </div>
+                            <div class="card-desc">Goal completed! Well done!</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Calculate different savings scenarios
+                const scenarios = {
+                    conservative: Math.ceil(remaining / (Math.max(1, daysLeft) / 30)),
+                    balanced: Math.ceil(remaining / Math.max(1, (daysLeft / 30) * 0.75)),
+                    aggressive: Math.ceil(remaining / Math.max(1, (daysLeft / 30) * 0.5))
+                };
+
+                const healthCheck = {
+                    conservative: scenarios.conservative <= currentSavings ? 'healthy' : 'tight',
+                    balanced: scenarios.balanced <= currentSavings ? 'healthy' : 'tight',
+                    aggressive: scenarios.aggressive <= currentSavings ? 'healthy' : 'tight'
+                };
+
+                const timelineCalc = {
+                    conservative: Math.ceil(remaining / Math.max(1, scenarios.conservative)),
+                    balanced: Math.ceil(remaining / Math.max(1, scenarios.balanced)),
+                    aggressive: Math.ceil(remaining / Math.max(1, scenarios.aggressive))
+                };
+
+                html += `
+                    <div class="card-item" style="flex-direction: column; border-left: 4px solid var(--primary);">
+                        <div class="card-title" style="margin-bottom: 1rem;">${goal.name}</div>
+                        <div class="card-desc" style="margin-bottom: 1.5rem;">Need ₹${remaining.toFixed(2)} | Deadline: ${daysLeft} days</div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div style="background: var(--border); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.5rem;">HEALTHY PLAN</div>
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #10b981; margin-bottom: 0.5rem;">₹${scenarios.conservative.toFixed(0)}/mo</div>
+                                <div style="font-size: 0.8rem; color: #6b7280;">${timelineCalc.conservative} months</div>
+                                <div style="font-size: 0.75rem; color: #10b981; margin-top: 0.5rem;">✓ Comfortable</div>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05)); padding: 1rem; border-radius: 0.5rem; text-align: center; border: 1px dashed #f59e0b;">
+                                <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.5rem;">BALANCED PLAN</div>
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #f59e0b; margin-bottom: 0.5rem;">₹${scenarios.balanced.toFixed(0)}/mo</div>
+                                <div style="font-size: 0.8rem; color: #6b7280;">${timelineCalc.balanced} months</div>
+                                <div style="font-size: 0.75rem; color: #f59e0b; margin-top: 0.5rem;">★ Recommended</div>
+                            </div>
+                            
+                            <div style="background: var(--border); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.5rem;">FAST PLAN</div>
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #3b82f6; margin-bottom: 0.5rem;">₹${scenarios.aggressive.toFixed(0)}/mo</div>
+                                <div style="font-size: 0.8rem; color: #6b7280;">${timelineCalc.aggressive} months</div>
+                                <div style="font-size: 0.75rem; color: #3b82f6; margin-top: 0.5rem;">⚡ Intensive</div>
+                            </div>
+                        </div>
+
+                        ${scenarios.balanced <= currentSavings ? `
+                            <div class="alert alert-success">
+                                <i class="fas fa-thumbs-up"></i>
+                                <div><strong>Good news!</strong> Your balanced plan (₹${scenarios.balanced.toFixed(0)}/month) fits your current savings. You'll complete this goal in ${timelineCalc.balanced} months without sacrificing lifestyle.</div>
+                            </div>
+                        ` : `
+                            <div class="alert alert-warning">
+                                <i class="fas fa-lightbulb"></i>
+                                <div><strong>Challenge:</strong> Your balanced plan needs ₹${scenarios.balanced.toFixed(0)}/month, but you currently save ₹${currentSavings.toFixed(0)}/month. Consider the healthy plan or increase income.</div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            });
+
+            return html;
+        }
+
+        function generateIntelligentRecommendations(income, expenses, savings, savingsRate, categories, goals) {
+            let html = '<div class="chart-container"><div class="chart-title">Personalized Healthy Saving Strategy</div><div class="card-list">';
+
+            // 1. Savings Rate Assessment
+            if (savingsRate < 10) {
+                html += `
+                    <div class="card-item" style="flex-direction: column;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;"><i class="fas fa-exclamation-circle" style="color: #ef4444;"></i> Savings Rate Too Low</div>
+                        <div class="card-desc">You're only saving ${savingsRate.toFixed(1)}% - this makes goals take very long.</div>
+                        <div style="margin-top: 1rem; background: #fee2e2; padding: 0.75rem; border-radius: 0.5rem; border-left: 3px solid #ef4444;">
+                            <strong>Action Plan:</strong><br>
+                            • Identify 1-2 discretionary categories you can cut by 10-20%<br>
+                            • This could free up ₹${(expenses * 0.1).toFixed(2)}-₹${(expenses * 0.2).toFixed(2)}/month<br>
+                            • Goal deadlines become realistic without feeling broke
+                        </div>
+                    </div>
+                `;
+            } else if (savingsRate >= 25 && savingsRate < 40) {
+                html += `
+                    <div class="card-item" style="flex-direction: column;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;"><i class="fas fa-check-circle" style="color: #10b981;"></i> Healthy Savings Rate</div>
+                        <div class="card-desc">You're saving ${savingsRate.toFixed(1)}% - this is sustainable and comfortable.</div>
+                        <div style="margin-top: 1rem; background: #d1fae5; padding: 0.75rem; border-radius: 0.5rem; border-left: 3px solid #10b981;">
+                            <strong>Keep Going!</strong><br>
+                            • You can comfortably reach your goals<br>
+                            • You're not sacrificing your lifestyle<br>
+                            • This pace is sustainable long-term
+                        </div>
+                    </div>
+                `;
+            } else if (savingsRate >= 40) {
+                html += `
+                    <div class="card-item" style="flex-direction: column;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;"><i class="fas fa-star" style="color: #f59e0b;"></i> Very High Savings Rate</div>
+                        <div class="card-desc">You're saving ${savingsRate.toFixed(1)}% - excellent, but make sure you're enjoying life too!</div>
+                        <div style="margin-top: 1rem; background: #fef3c7; padding: 0.75rem; border-radius: 0.5rem; border-left: 3px solid #f59e0b;">
+                            <strong>Balance Reminder:</strong><br>
+                            • You could afford to spend a bit more on experiences<br>
+                            • Your goals will be reached quickly<br>
+                            • Don't forget to enjoy the journey!
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2. Category-Based Optimization
+            const sortedCategories = Object.entries(categories).sort((a, b) => b[1].total - a[1].total);
+            if (sortedCategories.length > 0) {
+                html += `
+                    <div class="card-item" style="flex-direction: column;">
+                        <div style="font-weight: 600; margin-bottom: 1rem;"><i class="fas fa-chart-bar" style="color: #3b82f6;"></i> Smart Spending Optimization</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                `;
+
+                sortedCategories.slice(0, 2).forEach(([category, data]) => {
+                    const percent = (data.total / expenses * 100).toFixed(1);
+                    const canSave = data.total * 0.15;
+                    
+                    if (percent > 25) {
+                        html += `
+                            <div style="background: var(--border); padding: 0.75rem; border-radius: 0.375rem;">
+                                <div style="font-weight: 600; margin-bottom: 0.25rem;">${category}</div>
+                                <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.5rem;">₹${data.total.toFixed(0)} (${percent}% of expenses)</div>
+                                <div style="font-size: 0.8rem; color: #10b981;">Save ₹${canSave.toFixed(0)}/mo by reducing 15%</div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div style="background: var(--border); padding: 0.75rem; border-radius: 0.375rem;">
+                                <div style="font-weight: 600; margin-bottom: 0.25rem;">${category}</div>
+                                <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.5rem;">₹${data.total.toFixed(0)} (${percent}% of expenses)</div>
+                                <div style="font-size: 0.8rem; color: #6b7280;">✓ Balanced</div>
+                            </div>
+                        `;
+                    }
+                });
+
+                html += `</div></div>`;
+            }
+
+            // 3. Goal Timeline Insights
+            const affordableGoals = goals.filter(g => {
+                const remaining = g.target - g.saved;
+                const daysLeft = Math.ceil((new Date(g.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+                const monthsNeeded = daysLeft > 0 ? Math.ceil(remaining / Math.max(1, savings)) : 0;
+                return monthsNeeded * 30 <= daysLeft && remaining > 0;
+            });
+
+            if (goals.length > 0) {
+                html += `
+                    <div class="card-item" style="flex-direction: column;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;"><i class="fas fa-target" style="color: #10b981;"></i> Your Goals Outlook</div>
+                `;
+
+                if (affordableGoals.length === goals.length) {
+                    html += `<div class="alert alert-success"><i class="fas fa-thumbs-up"></i> <strong>All your goals are achievable!</strong> You can reach them all without being broke.</div>`;
+                } else if (affordableGoals.length > 0) {
+                    html += `<div class="alert alert-warning"><i class="fas fa-info-circle"></i> <strong>${affordableGoals.length} of ${goals.length} goals</strong> are achievable with current savings. Consider strategic cuts for others.</div>`;
+                } else {
+                    html += `<div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> <strong>No goals currently affordable</strong> with your savings rate. Try the recommendations above.</div>`;
+                }
+
+                html += `</div>`;
+            }
+
+            // 4. Final Recommendation
+            html += `
+                <div class="card-item" style="flex-direction: column;">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;"><i class="fas fa-heart" style="color: #f59e0b;"></i> The Healthy Approach</div>
+                    <ul style="margin-left: 1.5rem; color: #6b7280; font-size: 0.95rem;">
+                        <li><strong>Aim for 20-30% savings rate:</strong> Fast enough to reach goals, slow enough to enjoy life</li>
+                        <li><strong>Small cuts are better:</strong> 15% reduction in top 2 categories beats one big cut</li>
+                        <li><strong>Automate your savings:</strong> Set transfer on payday so you don't miss it</li>
+                        <li><strong>Monthly check-ins:</strong> Track progress to stay motivated</li>
+                        <li><strong>Celebrate milestones:</strong> Reward yourself when you hit 50% of goal</li>
+                    </ul>
+                </div>
+            `;
+
+            html += '</div></div>';
+            document.getElementById('savingsTips').innerHTML = html;
+        }
+
+
+        // Initial load
+        renderExpenses();
+        renderBudgets();
+        renderGoals();
+        renderSubscriptions();
+        renderSplits();
+        renderChallenge();
+        updateDashboard();
+    </script>
+</body>
+</html>
